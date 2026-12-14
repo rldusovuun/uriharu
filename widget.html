@@ -15,6 +15,7 @@ a{color:#b24734;font-weight:700}header{display:flex;align-items:center;gap:8px}h
 <small>주소는 기기의 키체인에 저장돼요. 이 주소를 아는 사람은 공유 일정을 볼 수 있으므로 다른 사람에게 보내지 마세요. 업무 일정, 메모, 구입 목록은 표시되지 않아요.</small></section>
 <section><h2>3. 홈 화면에 추가하기</h2><p>아이폰 홈 화면을 길게 눌러 위젯 추가에서 <b>Scriptable → 큰 위젯</b>을 선택하세요. 추가한 위젯을 길게 눌러 <b>위젯 편집 → Script → 우리하루</b>를 선택하세요.</p>
 <p>기본은 공유 일정 전체예요. 원하는 경우 Parameter에 <code>아내,함께</code> 또는 <code>남편,함께</code>처럼 입력하세요.</p>
+<p>2팀 당번일을 파란색으로 보려면 Parameter에 출근한 날 하나를 <code>YYYY-MM-DD</code> 형식으로 넣으세요. 필터와 같이 사용할 때는 쉼표로 구분하고 남편을 포함하세요.</p>
 <small>한국 시간 기준입니다. iOS가 새로고침 시점을 정합니다. 일정 수정은 우리하루에서 해주세요.</small></section>
 <script>
 const b=document.getElementById('copy'),msg=document.getElementById('result'),box=document.querySelector('textarea');

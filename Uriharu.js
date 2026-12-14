@@ -69,7 +69,7 @@ function occurs(item, d) {
       return k < item.end || (item.untilInclusive && k === item.end);
   }
 }
-function draw(items, now) {
+function draw(items, now, anchor) {
   const c = new DrawContext();
   c.size = new Size(1050, 1100);
   c.opaque = true;
@@ -111,7 +111,18 @@ function draw(items, now) {
       x = 22 + col * w,
       y = 156 + Math.floor(k / 7) * h;
     const current = day === now.getUTCDate();
-    fill(x, y, w - 2, h - 2, current ? "#ffebd9" : "#fffefa");
+    const shift =
+      day >= 1 &&
+      day <= last &&
+      anchor &&
+      (Date.UTC(year, month, day) - Date.parse(anchor)) % 259200000 === 0;
+    fill(
+      x,
+      y,
+      w - 2,
+      h - 2,
+      shift ? "#d9ecff" : current ? "#ffebd9" : "#fffefa",
+    );
     if (day < 1 || day > last) continue;
     const date = new Date(Date.UTC(year, month, day));
     const rows = items.filter((i) => occurs(i, date));
@@ -191,13 +202,15 @@ async function main() {
     if (req.response.statusCode !== 200) throw Error("연결을 확인해 주세요.");
     const items = parse(response);
     if (!config.runsInWidget) Keychain.set(KEY, url);
-    const filters = String(args.widgetParameter || "")
+    const params = String(args.widgetParameter || "")
       .split(",")
-      .map((s) => s.trim())
-      .filter((s) => owners.includes(s));
+      .map((s) => s.trim());
+    const filters = params.filter((s) => owners.includes(s));
+    const anchor = params.find((s) => /^\d{4}-\d\d-\d\d$/.test(s));
     widget.backgroundImage = draw(
       items.filter((i) => !filters.length || filters.includes(owners[i.owner])),
       kst(),
+      !filters.length || filters.includes("남편") ? anchor : null,
     );
   } catch (e) {
     widget.backgroundColor = new Color("#fffaf4");
