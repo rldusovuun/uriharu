@@ -69,7 +69,27 @@ function occurs(item, d) {
       return k < item.end || (item.untilInclusive && k === item.end);
   }
 }
-function draw(items, now, anchor) {
+async function getHolidays(year) {
+  const id = "uriharu.kr.holidays." + year;
+  let cached;
+  try {
+    if (Keychain.contains(id)) cached = JSON.parse(Keychain.get(id));
+    if (cached && Date.now() - cached.at < 86400000) return cached.days;
+    const request = new Request(
+      "https://raw.githubusercontent.com/hyunbinseo/open-data/main/data/holidays/" +
+        year +
+        ".json",
+    );
+    request.timeoutInterval = 4;
+    const days = await request.loadJSON();
+    if (days[year + "-01-01"] && days[year + "-12-25"]) {
+      Keychain.set(id, JSON.stringify({ at: Date.now(), days }));
+      return days;
+    }
+  } catch {}
+  return cached?.days || {};
+}
+function draw(items, now, anchor, holidays = {}) {
   const c = new DrawContext();
   c.size = new Size(1050, 1100);
   c.opaque = true;
@@ -126,6 +146,14 @@ function draw(items, now, anchor) {
     if (day < 1 || day > last) continue;
     const date = new Date(Date.UTC(year, month, day));
     const rows = items.filter((i) => occurs(i, date));
+    const holiday = holidays[date.toISOString().slice(0, 10)]?.[0];
+    if (holiday)
+      rows.unshift({
+        owner: 3,
+        title: String(holiday)
+          .replace(/1월\s*1일/, "신정")
+          .replace("기독탄신일", "성탄절"),
+      });
     if (current) {
       c.setFillColor(new Color("#da6350"));
       c.fillEllipse(new Rect(x + 5, y + 3, 44, 44));
@@ -136,14 +164,15 @@ function draw(items, now, anchor) {
       y + 6,
       48,
       28,
-      current ? "#ffffff" : ink(col),
+      current ? "#ffffff" : holiday ? "#bf382e" : ink(col),
       true,
     );
     const limit = h >= 180 ? 3 : 2;
     if (rows.length > limit)
       text("+" + (rows.length - limit), x + 77, y + 7, 58, 24, "#776a64");
     rows.slice(0, limit).forEach((item, i) => {
-      const [bg, fg] = palette[item.owner],
+      const [bg, fg] =
+          item.owner === 3 ? ["#ffeae6", "#bf382e"] : palette[item.owner],
         top = y + 50 + i * 42;
       fill(x + 3, top, w - 8, 38, bg);
       const chars = Array.from(item.title),
@@ -207,10 +236,12 @@ async function main() {
       .map((s) => s.trim());
     const filters = params.filter((s) => owners.includes(s));
     const anchor = params.find((s) => /^\d{4}-\d\d-\d\d$/.test(s));
+    const now = kst();
     widget.backgroundImage = draw(
       items.filter((i) => !filters.length || filters.includes(owners[i.owner])),
-      kst(),
+      now,
       !filters.length || filters.includes("남편") ? anchor : null,
+      await getHolidays(now.getUTCFullYear()),
     );
   } catch (e) {
     widget.backgroundColor = new Color("#fffaf4");
