@@ -1,0 +1,23 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리하루 · 아이폰 월간 위젯</title><style>
+*{box-sizing:border-box}body{background:#fbf8f3;color:#443c38;font:16px/1.7 -apple-system,"Malgun Gothic",sans-serif;margin:0 auto;max-width:570px;padding:24px 16px 65px;word-break:keep-all}
+a{color:#b24734;font-weight:700}header{display:flex;align-items:center;gap:8px}header a{text-decoration:none;color:inherit;font-size:19px}img{width:36px}h1{font-size:25px;letter-spacing:-1px;margin-bottom:6px}p{margin:6px 0 14px}section{background:white;border:1px solid #ebe3da;border-radius:18px;padding:18px;margin:14px 0}h2{font-size:18px;margin:0 0 9px}button,textarea{display:block;width:100%;font:inherit;border:0;border-radius:12px}button{background:#ca5845;color:white;font-weight:700;padding:12px;cursor:pointer}textarea{height:130px;background:#f9f6f2;font-size:16px}small{color:#745f51}code{background:#f4e9ff;color:#665186;padding:3px 6px;border-radius:5px}
+</style></head><body>
+<header><img src="./icon.svg" alt=""><a href="./">우리하루</a></header>
+<h1>아이폰에 월간 달력 놓기</h1>
+<p>날짜 칸에서 일정 제목을 보고 위젯을 눌러 우리하루를 열 수 있어요. 두 분이 각자 설정해 주세요.</p>
+<section><h2>1. Scriptable에 위젯 만들기</h2><p><a href="https://apps.apple.com/kr/app/scriptable/id1405459188">Scriptable 설치</a> 후 아래 버튼을 누르세요.</p>
+<button id="copy" disabled>위젯 코드 복사</button><small role="status" id="result"></small>
+<details><summary>직접 복사할 코드 보기</summary><textarea readonly aria-label="위젯 코드"></textarea></details>
+<p>Scriptable에서 <b>＋</b>를 누르고 빈 편집기에 붙여 넣으세요. 이름을 <b>우리하루</b>로 정한 뒤 저장하세요.</p></section>
+<section><h2>2. 내 달력 연결하기</h2><p><a href="./" target="_blank" rel="noopener">우리하루 열기</a> → 공유하기에서 로그인 후 공유 달력을 만들거나 참여하세요. <b>내 구독 주소 만들기 → 내 구독 주소 복사</b>를 누르세요.</p>
+<p>Scriptable에서 우리하루를 실행하고 주소를 붙여 넣은 뒤 <b>연결</b>을 누르면 달력이 미리 보여요.</p>
+<small>주소는 기기의 키체인에 저장돼요. 이 주소를 아는 사람은 공유 일정을 볼 수 있으므로 다른 사람에게 보내지 마세요. 업무 일정, 메모, 구입 목록은 표시되지 않아요.</small></section>
+<section><h2>3. 홈 화면에 추가하기</h2><p>아이폰 홈 화면을 길게 눌러 위젯 추가에서 <b>Scriptable → 큰 위젯</b>을 선택하세요. 추가한 위젯을 길게 눌러 <b>위젯 편집 → Script → 우리하루</b>를 선택하세요.</p>
+<p>기본은 공유 일정 전체예요. 원하는 경우 Parameter에 <code>아내,함께</code> 또는 <code>남편,함께</code>처럼 입력하세요.</p>
+<small>한국 시간 기준입니다. iOS가 새로고침 시점을 정합니다. 일정 수정은 우리하루에서 해주세요.</small></section>
+<script>
+const b=document.getElementById('copy'),msg=document.getElementById('result'),box=document.querySelector('textarea');
+fetch('./Uriharu.js').then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{if(!t.startsWith('// 우리하루'))throw Error();box.value=t;b.disabled=false}).catch(()=>msg.textContent='새로고침 후 다시 시도해 주세요.');
+b.onclick=async()=>{try{await navigator.clipboard.writeText(box.value);msg.textContent='복사했어요. Scriptable 편집기에 붙여 넣으세요.'}catch{document.querySelector('details').open=true;box.focus();box.select();msg.textContent='아래 코드 전체를 선택해서 복사하세요.'}}
+</script></body></html>
