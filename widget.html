@@ -5,7 +5,10 @@ a{color:#b24734;font-weight:700}header{display:flex;align-items:center;gap:8px}h
 </style></head><body>
 <header><img src="./icon.svg" alt=""><a href="./">우리하루</a></header>
 <h1>아이폰에 월간 달력 놓기</h1>
-<p>날짜 칸에서 일정 제목을 보고 위젯을 눌러 우리하루를 열 수 있어요. 두 분이 각자 설정해 주세요.</p>
+<p>날짜 아래의 색 점은 누구의 일정인지 알려줘요. 오늘 일정은 아래에 두 개까지 표시돼요. 위젯을 누르면 우리하루가 열려요.</p>
+<section style="background:#faede8"><h2>이미 위젯을 쓰고 계신가요?</h2>
+<p>아래에서 <b>위젯 코드 복사</b>를 누른 뒤 Scriptable에서 기존 <b>우리하루 → …</b>를 여세요. 코드 전체를 선택해 새 코드로 바꾸고 완료(Done)를 누르세요.</p>
+<p>기존 이름과 구독 주소, 위젯 설정은 그대로 유지돼요. 우리하루를 실행해 <b>달력 미리보기</b>로 확인하세요. 홈 화면은 iOS가 갱신할 때 바뀌어요.</p></section>
 <section><h2>1. Scriptable에 위젯 만들기</h2><p><a href="https://apps.apple.com/kr/app/scriptable/id1405459188">Scriptable 설치</a> 후 아래 버튼을 누르세요.</p>
 <button id="copy" disabled>위젯 코드 복사</button><small role="status" id="result"></small>
 <details><summary>직접 복사할 코드 보기</summary><textarea readonly aria-label="위젯 코드"></textarea></details>
@@ -14,11 +17,11 @@ a{color:#b24734;font-weight:700}header{display:flex;align-items:center;gap:8px}h
 <p>Scriptable에서 우리하루를 실행하고 주소를 붙여 넣은 뒤 <b>연결</b>을 누르면 달력이 미리 보여요.</p>
 <small>주소는 기기의 키체인에 저장돼요. 이 주소를 아는 사람은 공유 일정을 볼 수 있으므로 다른 사람에게 보내지 마세요. 업무 일정, 메모, 구입 목록은 표시되지 않아요.</small></section>
 <section><h2>3. 홈 화면에 추가하기</h2><p>아이폰 홈 화면을 길게 눌러 위젯 추가에서 <b>Scriptable → 큰 위젯</b>을 선택하세요. 추가한 위젯을 길게 눌러 <b>위젯 편집 → Script → 우리하루</b>를 선택하세요.</p>
-<p>기본은 공유 일정 전체예요. 원하는 경우 Parameter에 <code>아내,함께</code> 또는 <code>남편,함께</code>처럼 입력하세요.</p>
+<p>기본은 공유 일정 전체예요. 색 점 대신 날짜별 첫 일정 제목을 보려면 Parameter에 <code>제목</code>을 추가하세요. 원하는 경우 Parameter에 <code>아내,함께</code> 또는 <code>남편,함께</code>처럼 입력하세요.</p>
 <p>2팀 당번일을 파란색으로 보려면 Parameter에 출근한 날 하나를 <code>YYYY-MM-DD</code> 형식으로 넣으세요. 필터와 같이 사용할 때는 쉼표로 구분하고 남편을 포함하세요.</p>
 <small>한국 시간 기준입니다. iOS가 새로고침 시점을 정합니다. 일정 수정은 우리하루에서 해주세요.</small></section>
 <script>
 const b=document.getElementById('copy'),msg=document.getElementById('result'),box=document.querySelector('textarea');
-fetch('./Uriharu.js').then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{if(!t.startsWith('// 우리하루'))throw Error();box.value=t;b.disabled=false}).catch(()=>msg.textContent='새로고침 후 다시 시도해 주세요.');
+fetch('./Uriharu.js?v=20261216-dots',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{if(!t.startsWith('// 우리하루'))throw Error();box.value=t;b.disabled=false}).catch(()=>msg.textContent='새로고침 후 다시 시도해 주세요.');
 b.onclick=async()=>{try{await navigator.clipboard.writeText(box.value);msg.textContent='복사했어요. Scriptable 편집기에 붙여 넣으세요.'}catch{document.querySelector('details').open=true;box.focus();box.select();msg.textContent='아래 코드 전체를 선택해서 복사하세요.'}}
 </script></body></html>

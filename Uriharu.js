@@ -5,12 +5,11 @@ const SOURCE =
   "https://bblowubnfimsioxwnusg.supabase.co/functions/v1/calendar?key=";
 const KEY = "uriharu.calendar.v1";
 const palette = [
-  ["#ffe1e7", "#96354f"],
-  ["#dfeffc", "#305c88"],
-  ["#ece5ff", "#624397"],
+  ["#f8eaf0", "#cf708d"],
+  ["#e7eff8", "#6384ad"],
+  ["#eeeafa", "#8776c4"],
 ];
 const owners = ["아내", "남편", "함께"];
-const fmt = (n) => String(n).padStart(2, "0");
 const stamp = (d) => d.toISOString().slice(0, 10).replace(/-/g, "");
 const kst = () => new Date(Date.now() + 32400000);
 function parse(text) {
@@ -89,98 +88,145 @@ async function getHolidays(year) {
   } catch {}
   return cached?.days || {};
 }
-function draw(items, now, anchor, holidays = {}) {
+function draw(items, now, anchor, holidays = {}, filters = [], titles = false) {
   const c = new DrawContext();
   c.size = new Size(1050, 1100);
   c.opaque = true;
   c.respectScreenScale = false;
-  const fill = (x, y, w, h, color) => {
+  const black = "#292522",
+    red = "#ca664f",
+    gray = "#857e76",
+    blue = "#6384ad";
+  function rect(x, y, w, h, color) {
     c.setFillColor(new Color(color));
     c.fillRect(new Rect(x, y, w, h));
-  };
-  const text = (str, x, y, w, size, color, bold = false) => {
+  }
+  function dot(x, y, r, color) {
+    c.setFillColor(new Color(color));
+    c.fillEllipse(new Rect(x - r, y - r, r * 2, r * 2));
+  }
+  function rounded(x, y, w, h, r, color) {
+    rect(x + r, y, w - 2 * r, h, color);
+    if (h > 2 * r) rect(x, y + r, w, h - 2 * r, color);
+    for (const dx of [r, w - r])
+      for (const dy of [r, h - r]) dot(x + dx, y + dy, r, color);
+  }
+  function text(value, x, y, w, size, color, bold = false) {
     c.setTextAlignedCenter();
     c.setFont(bold ? Font.boldSystemFont(size) : Font.mediumSystemFont(size));
     c.setTextColor(new Color(color));
-    c.drawTextInRect(str, new Rect(x, y, w, size * 1.36));
-  };
-  fill(0, 0, 1050, 1100, "#fffaf4");
+    c.drawTextInRect(String(value), new Rect(x, y, w, size * 1.36));
+  }
+  function short(s, n) {
+    const chars = Array.from(s);
+    return chars.length > n ? chars.slice(0, n - 1).join("") + "…" : s;
+  }
   const year = now.getUTCFullYear(),
-    month = now.getUTCMonth();
+    month = now.getUTCMonth(),
+    today = now.getUTCDate();
   const start = new Date(Date.UTC(year, month, 1)).getUTCDay();
   const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  const h = Math.floor(912 / Math.max(5, Math.ceil((start + last) / 7))),
-    w = 144;
-  text(year + "년 " + (month + 1) + "월", 36, 33, 300, 45, "#483933", true);
-  text("우리하루", 400, 40, 250, 34, "#c85142", true);
-  text(
-    fmt(now.getUTCHours()) + ":" + fmt(now.getUTCMinutes()) + " 갱신",
-    735,
-    43,
-    245,
-    28,
-    "#806f65",
-  );
-  const ink = (j) => (j === 0 ? "#c75346" : j === 6 ? "#426e9e" : "#504640");
-  for (let j = 0; j < 7; j++)
-    text("일월화수목금토"[j], 21 + j * w, 107, w, 29, ink(j), true);
-  fill(20, 154, w * 7 + 2, h * Math.ceil((start + last) / 7) + 2, "#ebe2db");
-  for (let k = 0; k < Math.ceil((start + last) / 7) * 7; k++) {
+  const days = "일월화수목금토";
+  const ink = (col, base) => (col === 0 ? red : col === 6 ? blue : base);
+  rect(0, 0, 1050, 1100, "#fdfcfa");
+  text(year + "년 " + (month + 1) + "월", 29, 43, 398, 58, black, true);
+  owners.forEach((name, i) => {
+    if (filters.length && !filters.includes(name)) return;
+    const x = 489 + i * 174,
+      [bg, fg] = palette[i];
+    rounded(x, 48, 156, 66, 33, bg);
+    dot(x + 32, 81, 10, fg);
+    text(name, x + 50, 58, 90, 35, fg, true);
+  });
+  for (let i = 0; i < 7; i++)
+    text(days[i], 35 + i * 140, 148, 140, 33, ink(i, gray), true);
+  let agenda = [];
+  for (let k = 0; k < 42; k++) {
     const day = k - start + 1,
       col = k % 7,
-      x = 22 + col * w,
-      y = 156 + Math.floor(k / 7) * h;
-    const current = day === now.getUTCDate();
-    const shift =
-      day >= 1 &&
-      day <= last &&
-      anchor &&
-      (Date.UTC(year, month, day) - Date.parse(anchor)) % 259200000 === 0;
-    fill(
-      x,
-      y,
-      w - 2,
-      h - 2,
-      shift ? "#d9ecff" : current ? "#ffebd9" : "#fffefa",
-    );
-    if (day < 1 || day > last) continue;
+      x = 35 + col * 140,
+      y = 205 + Math.floor(k / 7) * 113;
     const date = new Date(Date.UTC(year, month, day));
+    if (day < 1 || day > last) {
+      text(
+        date.getUTCDate(),
+        x,
+        y + 9,
+        140,
+        41,
+        col === 0 ? "#eccac1" : col === 6 ? "#cad5e2" : "#bcb9b6",
+      );
+      continue;
+    }
+    const current = day === today;
+    const shift =
+      anchor && (date.getTime() - Date.parse(anchor)) % 259200000 === 0;
     const rows = items.filter((i) => occurs(i, date));
     const holiday = holidays[date.toISOString().slice(0, 10)]?.[0];
-    if (holiday)
-      rows.unshift({
-        owner: 3,
-        title: String(holiday)
-          .replace(/1월\s*1일/, "신정")
-          .replace("기독탄신일", "성탄절"),
-      });
+    if (shift || current)
+      rounded(x + 5, y, 130, 107, 30, shift ? "#dceeff" : "#faede8");
     if (current) {
-      c.setFillColor(new Color("#da6350"));
-      c.fillEllipse(new Rect(x + 5, y + 3, 44, 44));
+      dot(x + 70, y + 35, 33, red);
+      agenda = rows;
     }
     text(
-      String(day),
-      x + 3,
-      y + 6,
-      48,
-      28,
-      current ? "#ffffff" : holiday ? "#bf382e" : ink(col),
-      true,
+      day,
+      x,
+      y + 9,
+      140,
+      41,
+      current ? "#ffffff" : holiday ? red : ink(col, black),
+      current || !!holiday,
     );
-    const limit = h >= 180 ? 3 : 2;
-    if (rows.length > limit)
-      text("+" + (rows.length - limit), x + 77, y + 7, 58, 24, "#776a64");
-    rows.slice(0, limit).forEach((item, i) => {
-      const [bg, fg] =
-          item.owner === 3 ? ["#ffeae6", "#bf382e"] : palette[item.owner],
-        top = y + 50 + i * 42;
-      fill(x + 3, top, w - 8, 38, bg);
-      const chars = Array.from(item.title),
-        label =
-          chars.length > 5 ? chars.slice(0, 4).join("") + "…" : item.title;
-      text(label, x + 4, top + 2, w - 10, 25, fg, true);
-    });
+    if (holiday || (titles && rows.length)) {
+      const label = holiday
+        ? String(holiday)
+            .replace(/1월\s*1일/, "신정")
+            .replace("기독탄신일", "성탄절")
+            .replace(/^대체공휴일.*/, "대체휴일")
+        : rows[0].title;
+      const extra = rows.length - (holiday ? 0 : 1);
+      text(
+        short(label, extra ? 3 : 5) + (extra ? "+" + extra : ""),
+        x,
+        y + 66,
+        140,
+        25,
+        holiday ? red : palette[rows[0].owner][1],
+        true,
+      );
+    } else {
+      const ids = Array.from(new Set(rows.map((i) => i.owner))).sort();
+      ids.forEach((id, j) =>
+        dot(
+          x + 70 + (j - (ids.length - 1) / 2) * 24,
+          y + 86,
+          8,
+          palette[id][1],
+        ),
+      );
+    }
   }
+  rect(54, 900, 942, 2, "#eee9e4");
+  text(
+    month + 1 + "월 " + today + "일 " + days[now.getUTCDay()] + "요일",
+    40,
+    926,
+    334,
+    40,
+    black,
+    true,
+  );
+  rounded(386, 925, 112, 55, 27, "#faede8");
+  text("오늘", 386, 932, 112, 32, red, true);
+  if (agenda.length > 2)
+    text("+" + (agenda.length - 2), 850, 934, 130, 32, gray, true);
+  if (!agenda.length) text("오늘 일정이 없어요", 40, 999, 350, 34, gray);
+  agenda.slice(0, 2).forEach((row, i) => {
+    const x = 64 + i * 472;
+    rect(x, 998, 10, 48, palette[row.owner][1]);
+    text(short(row.title, 11), x + 18, 999, 412, 35, black, true);
+  });
   return c.getImage();
 }
 async function configure() {
@@ -242,6 +288,8 @@ async function main() {
       now,
       !filters.length || filters.includes("남편") ? anchor : null,
       await getHolidays(now.getUTCFullYear()),
+      filters,
+      params.includes("제목"),
     );
   } catch (e) {
     widget.backgroundColor = new Color("#fffaf4");
