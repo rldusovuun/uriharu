@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="28" fill="#fff0df"/><path d="M48 76Q0 48 19 29Q32 15 49 34Q64 15 80 30Q99 47 48 76" fill="#e86e5a"/><path d="M51 63Q24 50 36 40Q42 36 51 45Q62 35 67 42Q76 52 51 63" fill="#fff5e8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100"><defs>
+<linearGradient id="base" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f2f5ff"/></linearGradient><linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ff987c"/><stop offset="1" stop-color="#ff467e"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#64d7ff"/><stop offset="1" stop-color="#4763f5"/></linearGradient><linearGradient id="violet" x2="0" y2="1"><stop stop-color="#aa89ff"/><stop offset="1" stop-color="#7049dd"/></linearGradient>
+<filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#661331" flood-opacity=".18"/></filter></defs>
+<rect rx="23" width="100" height="100" fill="url(#base)"/>
+<g filter="url(#shadow)"><rect width="35" height="71" rx="17.5" x="32.5" y="10" transform="rotate(-45 50 64)" fill="url(#pink)"/>
+<rect width="35" height="71" rx="17.5" x="32.5" y="10" transform="rotate(45 50 64)" fill="url(#sky)"/>
+<path d="M50 39.25L62.375 51.625A17.5 17.5 0 0 1 37.625 76.375A17.5 17.5 0 0 1 37.625 51.625Z" fill="url(#violet)"/></g></svg>
